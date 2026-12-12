@@ -16,8 +16,8 @@ const app = express();
 app.set("trust proxy", "loopback");
 
 const globalLimiter = rateLimit({
-  windowMs: 5 * 60 * 1000, // 5 min window
-  limit: 100, // 100 request per window (5 min)
+  windowMs: 60 * 1000, // 5 min window
+  limit: 5, // 100 request per window (5 min)
   standardHeaders: "draft-8",
   message: "Too many requests",
   legacyHeaders: false, // disables older rate limit headers
@@ -42,7 +42,7 @@ app.use(function (req, res, next) {
 }); // diagnostic middleware TEMP!
 
 app.use(cors());
-// app.use(globalLimiter);
+app.use(globalLimiter);
 app.use(express.json()); // allows express to parse json
 app.use(
   "/graphql",
