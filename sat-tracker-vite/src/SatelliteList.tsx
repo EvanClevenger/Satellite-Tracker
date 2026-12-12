@@ -34,6 +34,8 @@ export default function SatelliteList({
   const [search, setSearch] = useState<string>("");
 
   const [selected, setSelected] = useState<Satellite | null>(null);
+  const CLDFLR_TUNNEL = import.meta.env.TEMP_TUNNEL_URL;
+  console.log(CLDFLR_TUNNEL);
 
   useEffect(() => {
     const seconds = 180; // 3 min of future data
