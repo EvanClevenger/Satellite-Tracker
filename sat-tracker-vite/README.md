@@ -7,7 +7,6 @@ Satellite Tracker is a full-stack application built with React, TypeScript, Node
 ## Live Application
 
 - **Application:** https://satellite-tracker.eclev.dev
-- **API:** https://api.eclev.dev
 
 ## Table of Contents
 
