@@ -244,4 +244,240 @@ query {
 POST /frontend/selectedSat
 ```
 
-Retrieves satellite position data from the N2YO
+Retrieves satellite position data from the N2YO API using a satellite identifier and observer location.
+
+Example request body:
+
+```json
+{
+  "id": 25544,
+  "observer_lat": 30.2672,
+  "observer_lng": -97.7431,
+  "observer_alt": 100,
+  "seconds": 180
+}
+```
+
+| Parameter | Description |
+|---|---|
+| `id` | NORAD satellite catalog identifier |
+| `observer_lat` | Observer latitude in degrees |
+| `observer_lng` | Observer longitude in degrees |
+| `observer_alt` | Observer altitude in meters |
+| `seconds` | Duration of predicted position data |
+
+External API requests are processed through the Express backend, preventing the N2YO API key from being exposed directly to the client.
+
+## Security
+
+### API Credential Management
+
+External API credentials are stored in server-side environment variables and are excluded from version control.
+
+The frontend communicates with the Express backend rather than directly accessing authenticated external API endpoints.
+
+### API Rate Limiting
+
+The Express backend implements global rate limiting using `express-rate-limit`.
+
+The current configuration allows:
+
+| Configuration | Value |
+|---|---|
+| Request limit | 100 requests |
+| Time window | 5 minutes |
+| Client identification | IP-based |
+| IPv6 normalization | Enabled |
+| Rate limit response | HTTP 429 |
+| Standard rate limit headers | Enabled |
+
+The rate limiter helps protect backend resources from excessive requests and provides an initial layer of protection for external API consumption.
+
+### Trusted Proxy Configuration
+
+Express is configured to trust loopback proxy connections. Nginx preserves Cloudflare-provided visitor IP information when forwarding requests to the backend.
+
+This allows the rate limiter to distinguish between individual clients rather than treating all requests as originating from the local reverse proxy.
+
+Forwarded-header spoofing was tested against the direct Cloudflare-to-Express route to verify that a manually supplied IP address did not override the observed client identity.
+
+### Network Security
+
+- Public HTTPS connectivity through Cloudflare.
+- Encrypted Cloudflare Tunnel connections.
+- Loopback-bound application services.
+- No router port forwarding required for public application access.
+- Server-side external API credential management.
+- Secure remote administration and file transfers.
+
+## Project Structure
+
+```text
+Satellite-Tracker/
+└── sat-tracker-vite/
+    ├── data/
+    ├── hooks/
+    │   └── useFavorites.tsx
+    ├── public/
+    ├── src/
+    │   ├── App.tsx
+    │   ├── SatelliteList.tsx
+    │   ├── GlobeMap.tsx
+    │   ├── InfoBanner.tsx
+    │   ├── Spinner.tsx
+    │   └── index.css
+    ├── server/
+    │   ├── routes/
+    │   │   └── satRoutes.js
+    │   ├── index.js
+    │   ├── schema.js
+    │   ├── package.json
+    │   └── package-lock.json
+    ├── index.html
+    ├── package.json
+    ├── package-lock.json
+    ├── tsconfig.json
+    ├── tsconfig.app.json
+    ├── tsconfig.node.json
+    └── vite.config.ts
+```
+
+## Local Development
+
+### Prerequisites
+
+- Node.js
+- npm
+- Git
+- N2YO API key
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/EvanClevenger/Satellite-Tracker.git
+cd Satellite-Tracker/sat-tracker-vite
+```
+
+### Install Frontend Dependencies
+
+```bash
+npm install
+```
+
+### Install Backend Dependencies
+
+```bash
+cd server
+npm install
+```
+
+### Configure Environment Variables
+
+Create a `.env` file inside the `server` directory.
+
+```env
+PORT=8001
+LOOP_BACK=127.0.0.1
+N2YO_API_KEY=your_api_key
+```
+
+Do not commit the `.env` file or external API credentials to version control.
+
+### Start the Backend
+
+From the `server` directory:
+
+```bash
+node index.js
+```
+
+### Start the Frontend
+
+From the `sat-tracker-vite` directory, using a separate terminal:
+
+```bash
+npm run dev
+```
+
+The frontend development server must be configured to proxy API requests to the local Express backend.
+
+## Production Deployment
+
+### Build the Frontend
+
+```bash
+npm run build
+```
+
+The production build performs TypeScript compilation followed by Vite bundling.
+
+Generated production assets are placed in the `dist` directory.
+
+### Deploy Frontend Assets
+
+Production files are transferred to the Raspberry Pi using SCP and stored in a dedicated Nginx hosting directory:
+
+```text
+/var/www/satellite-tracker/
+```
+
+The deployment directory contains the compiled application, JavaScript bundles, stylesheets, images, and Cesium resources.
+
+### Backend Deployment
+
+Backend source code is maintained through Git and GitHub. Updates are deployed by pulling the latest repository changes onto the Raspberry Pi and installing updated dependencies when required.
+
+The backend service is restarted using systemd:
+
+```bash
+sudo systemctl restart satellite-tracker
+```
+
+### Nginx Configuration Validation
+
+```bash
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
+### Service Monitoring
+
+Backend logs can be monitored through the systemd journal:
+
+```bash
+sudo journalctl -u satellite-tracker -f
+```
+
+Service availability can be verified using:
+
+```bash
+systemctl is-active satellite-tracker nginx cloudflared
+```
+
+## Project Objectives
+
+Satellite Tracker is an ongoing personal software engineering project focused on developing practical experience across the complete application development lifecycle.
+
+The project emphasizes:
+
+- Modern frontend engineering.
+- TypeScript application development.
+- Component-based architecture.
+- REST and GraphQL API development.
+- Third-party API integration.
+- Backend security and resource management.
+- Linux server administration.
+- DNS and networking fundamentals.
+- Reverse proxy configuration.
+- Production application deployment.
+- Infrastructure cost optimization.
+- System reliability and maintainability.
+
+Rather than relying exclusively on managed hosting platforms, the project incorporates independently managed infrastructure to develop a deeper understanding of how modern web applications operate in production environments.
+
+## Author
+
+**Evan Clevenger**
+
+Software engineering portfolio project focused on full-stack web development, application infrastructure, and satellite data visualization.
+
