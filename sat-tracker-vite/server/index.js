@@ -13,6 +13,8 @@ import RootQuery from "./schema.js";
 
 const app = express();
 
+app.set("trust-proxy", "loopback");
+
 const globalLimiter = rateLimit({
   windowMs: 5 * 60 * 1000, // 5 min window
   limit: 100, // 100 request per window (5 min)
