@@ -16,8 +16,8 @@ const app = express();
 app.set("trust proxy", "loopback");
 
 const globalLimiter = rateLimit({
-  windowMs: 60 * 1000, // 5 min window
-  limit: 5, // 100 request per window (5 min)
+  windowMs: 5 * 60 * 1000, // 5 min window
+  limit: 100, // 100 request per window (5 min)
   standardHeaders: "draft-8",
   message: "Too many requests",
   legacyHeaders: false, // disables older rate limit headers
@@ -27,19 +27,19 @@ const globalLimiter = rateLimit({
   },
 });
 
-app.use(function (req, res, next) {
-  console.log(
-    "Express IP:",
-    req.ip,
-    "Socket IP:",
-    req.socket.remoteAddress,
-    "Cloudflare IP:",
-    req.headers["cf-connecting-ip"],
-    "Forwarded IP:",
-    req.headers["x-forwarded-for"],
-  );
-  next();
-}); // diagnostic middleware TEMP!
+// app.use(function (req, res, next) {
+//   console.log(
+//     "Express IP:",
+//     req.ip,
+//     "Socket IP:",
+//     req.socket.remoteAddress,
+//     "Cloudflare IP:",
+//     req.headers["cf-connecting-ip"],
+//     "Forwarded IP:",
+//     req.headers["x-forwarded-for"],
+//   );
+//   next();
+// }); // diagnostic middleware TEMP!
 
 app.use(cors());
 app.use(globalLimiter);
