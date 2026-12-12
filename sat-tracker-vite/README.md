@@ -1,4 +1,4 @@
-Deployed URL: https://d1wasstkp9k65k.cloudfront.net/
+Deployed URL: https://satellite-tracker.eclev.dev/
 
 # 🛰️ Satellite Tracker
 
