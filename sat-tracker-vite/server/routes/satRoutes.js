@@ -11,7 +11,6 @@ router.post("/selectedSat", async (req, res) => {
   if (!id || !observer_lat || !observer_lng || !observer_alt || !seconds) {
     return res.status(400).json({ error: "Missing params" }); // just a validator
   }
-  // console.log(req.body);
 
   dotenv.config(); // loads .env
   const API_KEY = process.env.N2YO_API_KEY;
